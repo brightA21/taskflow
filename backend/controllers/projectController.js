@@ -20,4 +20,16 @@ const createProject = async (req, res) => {
   }
 };
 
-module.exports = { createProject };
+
+const getProjects = async (req, res) => {
+  try {
+    // 1. find the projects where owner equals req.user._id, newest first
+    const projects = await Project.find({ owner: req.user._id }).sort({ createdAt: -1 });
+    // 2. reply 200 with the projects
+    res.status(200).json(projects);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { createProject, getProjects };
