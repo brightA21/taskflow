@@ -23,9 +23,9 @@ const createProject = async (req, res) => {
 
 const getProjects = async (req, res) => {
   try {
-    // 1. find the projects where owner equals req.user._id, newest first
+   
     const projects = await Project.find({ owner: req.user._id }).sort({ createdAt: -1 });
-    // 2. reply 200 with the projects
+    
     res.status(200).json(projects);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -48,4 +48,25 @@ const getProjectById = async (req, res) => {
   }
 };
 
-module.exports = { createProject, getProjects, getProjectById };
+const updateProject = async (req, res) => {
+  try {
+   
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+   
+    if (project.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to update this project' });
+    }
+    const { name, description } = req.body;
+    project.name = name || project.name;
+    project.description = description ?? project.description;
+    const updatedProject = await project.save();
+    res.status(200).json(updatedProject);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { createProject, getProjects, getProjectById, updateProject };
